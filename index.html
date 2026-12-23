@@ -345,10 +345,13 @@ const CONFIG = {
 
       // सफलता सन्देश server ले अर्डर सुरक्षित भएको पुष्टि गरेपछि मात्र देखिन्छ।
       if (data && data.status === "success") {
-        okMsg.innerHTML = `✅ <b>धन्यवाद, ${payload.fullName.replace(/[<>&]/g, "")}!</b> तपाईंको अर्डर सुरक्षित भयो${data.orderId ? " (अर्डर नं: " + String(data.orderId).replace(/[<>&]/g, "") + ")" : ""}। हामी छिट्टै पुष्टि गर्न फोन गर्नेछौं।`;
-        okMsg.style.display = "block";
-        form.reset(); updateTotals();
-        okMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+                try {
+          sessionStorage.setItem("orderDone", JSON.stringify({
+            total: payload.total, qty: payload.quantity,
+            name: payload.fullName, product: CONFIG.PRODUCT_NAME
+          }));
+        } catch (e) {}
+        window.location.href = "thank-you.html";
       } else {
         throw new Error((data && data.message) || "Order was not saved.");
       }
