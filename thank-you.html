@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>धन्यवाद! तपाईंको अर्डर प्राप्त भयो</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{--green:#1f4d36;--dark:#143324;--beige:#f6efe2;--beige2:#ebe0c9;--gold:#b8923a;--gold2:#d9b768;--text:#2b2b2b;--muted:#666}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Devanagari','Segoe UI',system-ui,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--dark),var(--green));min-height:100vh;display:grid;place-items:center;padding:20px;line-height:1.75}
+.box{background:#fff;border-radius:26px;max-width:520px;width:100%;padding:36px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:5px solid var(--gold);animation:in .7s ease both}
+@keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tick{width:76px;height:76px;border-radius:50%;background:#e6f4ea;color:#17622e;display:grid;place-items:center;font-size:2.4rem;margin:0 auto 16px}
+h1{font-family:'Noto Serif Devanagari',Georgia,serif;color:var(--green);font-size:clamp(1.5rem,6vw,2rem);line-height:1.35;margin-bottom:10px}
+p{color:var(--muted)}
+.sum{background:var(--beige);border-radius:16px;padding:16px 18px;margin:22px 0;text-align:left;display:none}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.sum .tot{border-top:1px dashed var(--gold);margin-top:6px;padding-top:8px;font-weight:700;color:var(--green)}
+.btn{display:inline-block;margin-top:8px;padding:13px 30px;border-radius:50px;text-decoration:none;font-weight:700;color:var(--dark);background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 8px 22px rgba(184,146,58,.35)}
+.small{font-size:.8rem;margin-top:18px}
+@media(prefers-reduced-motion:reduce){.box{animation:none}}
+</style>
+</head>
+<body>
+<main class="box">
+  <div class="tick">✓</div>
+  <h1 id="title">धन्यवाद! तपाईंको अर्डर प्राप्त भयो</h1>
+  <p>तपाईंको अर्डर सुरक्षित रूपमा सेभ भयो। अर्डर पुष्टि गर्न हामी तपाईंलाई छिट्टै फोन गर्नेछौं। कृपया फोन नम्बर खुला राख्नुहोस्।</p>
+
+  <div class="sum" id="sum">
+    <div><span>परिमाण</span><span id="sQty">—</span></div>
+    <div><span>भुक्तानी</span><span>क्यास अन डेलिभरी</span></div>
+    <div class="tot"><span>कुल रकम</span><span id="sTot">—</span></div>
+  </div>
+
+  <a class="btn" href="index.html">मुख्य पेजमा फर्कनुहोस्</a>
+  <p class="small">यो उत्पादन परम्परागत हर्बल पूरक हो र औषधि होइन। स्वास्थ्य समस्या भए डाक्टरसँग परामर्श गर्नुहोस्।</p>
+</main>
+
+<script>
+(function () {
+  // index.html ले सफल अर्डरपछि यो डाटा राखेको हुन्छ
+  var order = null;
+  try { order = JSON.parse(sessionStorage.getItem("orderDone") || "null"); } catch (e) {}
+
+  if (!order) return;   // सिधै यो पेज खोलिएको हो भने Purchase पठाइँदैन (नक्कली गणना रोक्न)
+
+  var f = function (n) { return Number(n).toLocaleString("ne-NP"); };
+  document.getElementById("sQty").textContent = f(order.qty) + " ओटा";
+  document.getElementById("sTot").textContent = "रू " + f(order.total);
+  document.getElementById("sum").style.display = "block";
+  if (order.name) document.getElementById("title").textContent = "धन्यवाद, " + String(order.name).replace(/[<>&]/g, "") + "! तपाईंको अर्डर प्राप्त भयो";
+
+  // ✅ Purchase event — एक पटक मात्र (refresh गर्दा दोहोरिँदैन)
+  if (typeof fbq === "function") {
+    fbq("track", "Purchase", {
+      value: order.total,
+      currency: "NPR",
+      content_name: order.product || "Herbal Churna",
+      num_items: order.qty
+    });
+  }
+  try { sessionStorage.removeItem("orderDone"); } catch (e) {}
+})();
+</script>
+</body>
+</html>
